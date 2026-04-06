@@ -1,14 +1,28 @@
 """
 Example MCP server built with FastMCP.
 
-Demonstrates tools, resources, resource templates, and prompts
-for a simple note-taking and utility service.
+Demonstrates tools, resources, resource templates, prompts,
+and a Prefab UI form for a simple note-taking service.
 """
 
 import json
 from datetime import datetime, timezone
 
+from pydantic import BaseModel, Field
 from fastmcp import FastMCP
+from fastmcp.apps.form import FormInput
+
+
+class NoteForm(BaseModel):
+    """Schema for creating or updating a note via the Prefab UI form."""
+
+    title: str = Field(description="Note title")
+    content: str = Field(
+        description="Note body",
+        json_schema_extra={"ui": {"type": "textarea"}},
+    )
+    archived: bool = Field(default=False, description="Mark note as archived")
+
 
 mcp = FastMCP(
     name="Example Notes Server",
@@ -39,15 +53,25 @@ def add(a: float, b: float) -> float:
 
 
 @mcp.tool
-def create_note(title: str, content: str) -> dict:
-    """Create a new note with a title and content. Returns the saved note."""
+def create_note(title: str, content: str, archived: bool = False) -> dict:
+    """Create a new note with a title, content, and optional archived flag. Returns the saved note."""
     note = {
         "title": title,
         "content": content,
+        "archived": archived,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     _notes[title] = note
     return note
+
+
+@mcp.tool
+def archive_note(title: str) -> dict | str:
+    """Archive a note by title. Sets the archived flag to True."""
+    if title not in _notes:
+        return f"Note '{title}' not found."
+    _notes[title]["archived"] = True
+    return _notes[title]
 
 
 @mcp.tool
@@ -127,6 +151,35 @@ def draft_note(topic: str) -> str:
         f"Please draft a short, informative note about: {topic}\n\n"
         "The note should have a clear title and well-structured content."
     )
+
+
+# ---------------------------------------------------------------------------
+# Prefab UI Form
+# ---------------------------------------------------------------------------
+
+
+def _handle_note_form(note_form: NoteForm) -> str:
+    """Process a submitted NoteForm and upsert the note in the store."""
+    note = {
+        "title": note_form.title,
+        "content": note_form.content,
+        "archived": note_form.archived,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    _notes[note_form.title] = note
+    status = "archived" if note_form.archived else "active"
+    return f"Note '{note_form.title}' saved ({status})."
+
+
+mcp.add_provider(
+    FormInput(
+        model=NoteForm,
+        title="Create / Edit Note",
+        tool_name="note_form",
+        submit_text="Save Note",
+        on_submit=_handle_note_form,
+    )
+)
 
 
 # ---------------------------------------------------------------------------

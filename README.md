@@ -4,12 +4,13 @@ A simple [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server
 built with [FastMCP](https://gofastmcp.com/). It implements a lightweight
 note-taking service that demonstrates the four core MCP building blocks:
 
-| Capability          | What it does in this app                           |
-|---------------------|----------------------------------------------------|
-| **Tools**           | `add`, `create_note`, `list_notes`, `search_notes` |
-| **Resources**       | `notes://all`, `status://server`                   |
-| **Resource templates** | `notes://{title}` (dynamic lookup by title)     |
-| **Prompts**         | `summarize_notes`, `draft_note`                    |
+| Capability             | What it does in this app                                        |
+|------------------------|-----------------------------------------------------------------|
+| **Tools**              | `add`, `create_note`, `archive_note`, `list_notes`, `search_notes` |
+| **Resources**          | `notes://all`, `status://server`                                |
+| **Resource templates** | `notes://{title}` (dynamic lookup by title)                     |
+| **Prompts**            | `summarize_notes`, `draft_note`                                 |
+| **Prefab UI Form**     | `note_form` — create/edit notes via an interactive form         |
 
 ## Quickstart
 
@@ -39,7 +40,19 @@ You can also use the FastMCP CLI:
 fastmcp run server.py:mcp --transport http --port 8000
 ```
 
-### 3. Try the example client
+### 3. Preview the Prefab UI form
+
+Launch the development UI to interact with the note form in your browser:
+
+```bash
+fastmcp dev apps server.py
+```
+
+The dev UI opens at `http://localhost:8080`. Select the **note_form** tool to
+create or edit notes with a validated form (title, content, and archived
+checkbox).
+
+### 4. Try the example client
 
 With the server running on HTTP (step 2), open a second terminal:
 
