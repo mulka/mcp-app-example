@@ -44,6 +44,28 @@ fastmcp dev apps server.py
 
 The dev UI opens at `http://localhost:8080`. Open the **`hello_prefab`** tool to see the sample UI.
 
+### 4. Run with Docker
+
+The image uses Python **3.12.11** (same as `.tool-versions`), installs
+dependencies from `requirements.txt`, and runs `fastmcp dev apps` — the same
+dev UI from step 3, with the MCP server on port 8000 and the dev UI on port
+8080.
+
+**Build.** FastMCP is installed from the public GitHub repo over HTTPS (no authentication required):
+
+```bash
+docker build -t mcp-app-example .
+```
+
+**Run.** Map both the dev UI (8080) and MCP server (8000):
+
+```bash
+docker run --rm -p 8080:8080 -p 8000:8000 mcp-app-example
+```
+
+Open `http://localhost:8080` in your browser for the dev UI, or point an MCP
+client at `http://localhost:8000/mcp`.
+
 ## Project structure
 
 ```
