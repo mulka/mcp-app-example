@@ -1,2 +1,2 @@
 fastmcp[apps] @ git+https://github.com/PrefectHQ/fastmcp.git@8ee81b3037d28a86063e763e6be8830d5b5e7b1f
-pydocket==0.17.9
+pydocket==0.18.2
